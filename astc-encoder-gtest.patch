@@ -1,0 +1,38 @@
+diff -Naur astc-encoder-5.7.1.old/Source/CMakeLists.txt astc-encoder-5.7.1/Source/CMakeLists.txt
+--- astc-encoder-5.7.1.old/Source/CMakeLists.txt	2026-12-29 21:17:40.404192865 +0100
++++ astc-encoder-5.7.1/Source/CMakeLists.txt	2026-12-29 21:17:40.423364491 +0100
+@@ -105,21 +105,7 @@
+ # - - - - - - - - - - - - - - - - - -
+ # Unit testing
+ if(${ASTCENC_UNITTEST})
+-    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+-    set(CMAKE_OSX_ARCHITECTURES x86_64;arm64)
+-    add_subdirectory(GoogleTest)
+-
+-    # Workaround GoogleTest CRT selection issue issue
+-    # See https://github.com/google/googletest/issues/4067
+-    set_property(
+-        TARGET gtest
+-            PROPERTY
+-                MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+-
+-    set_property(
+-        TARGET gtest_main
+-            PROPERTY
+-                MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
++    find_package(GTest REQUIRED)
+ 
+     enable_testing()
+     add_subdirectory(UnitTest)
+diff -Naur astc-encoder-5.7.1.old/Source/UnitTest/cmake_core.cmake astc-encoder-5.7.1/Source/UnitTest/cmake_core.cmake
+--- astc-encoder-5.7.1.old/Source/UnitTest/cmake_core.cmake	2026-12-29 21:17:40.404658182 +0100
++++ astc-encoder-5.7.1/Source/UnitTest/cmake_core.cmake	2026-12-29 21:17:57.955594069 +0100
+@@ -217,7 +217,7 @@
+ 
+ target_link_libraries(${ASTCENC_TEST}
+     PRIVATE
+-        gtest_main)
++        GTest::gtest_main)
+ 
+ add_test(NAME ${ASTCENC_TEST}
+          COMMAND ${ASTCENC_TEST})

@@ -1,5 +1,6 @@
---- a/CMakeLists.txt	2026-11-03 22:25:18.000000000 +0100
-+++ b/CMakeLists.txt	2026-11-07 12:11:47.214288806 +0100
+diff -Naur astc-encoder-5.7.1.old/CMakeLists.txt astc-encoder-5.7.1/CMakeLists.txt
+--- astc-encoder-5.7.1.old/CMakeLists.txt	2026-12-29 21:17:40.267127208 +0100
++++ astc-encoder-5.7.1/CMakeLists.txt	2026-12-29 21:17:40.285096768 +0100
 @@ -27,6 +27,8 @@
  
  project(astcencoder VERSION 5.7.1)
@@ -9,16 +10,33 @@
  set(CMAKE_CXX_STANDARD 14)
  set(CMAKE_CXX_STANDARD_REQUIRED ON)
  set(CMAKE_CXX_EXTENSIONS OFF)
---- a/Source/cmake_core.cmake	2026-11-03 22:25:18.000000000 +0100
-+++ b/Source/cmake_core.cmake	2026-11-07 12:11:47.214509994 +0100
-@@ -504,6 +504,10 @@
+diff -Naur astc-encoder-5.7.1.old/Source/cmake_core.cmake astc-encoder-5.7.1/Source/cmake_core.cmake
+--- astc-encoder-5.7.1.old/Source/cmake_core.cmake	2026-12-29 21:17:40.269425301 +0100
++++ astc-encoder-5.7.1/Source/cmake_core.cmake	2026-12-29 21:17:40.279425352 +0100
+@@ -504,8 +504,25 @@
              $<${is_gnu_fe}:-fvisibility=hidden>
              $<${is_msvc_fe}:/W4>)
  
++    set(ASTCENC_LIBDIR ${CMAKE_INSTALL_LIBDIR})
++    set(ASTCENC_NAMELINK)
++    if(${ASTCENC_ISA_SIMD} STREQUAL "sse4.1")
++        set(ASTCENC_LIBDIR ${CMAKE_INSTALL_LIBDIR}/glibc-hwcaps/x86-64-v2)
++        set(ASTCENC_NAMELINK NAMELINK_SKIP)
++    elseif(${ASTCENC_ISA_SIMD} STREQUAL "avx2")
++        set(ASTCENC_LIBDIR ${CMAKE_INSTALL_LIBDIR}/glibc-hwcaps/x86-64-v3)
++        set(ASTCENC_NAMELINK NAMELINK_SKIP)
++    endif()
++
 +    set_target_properties(${ASTCENC_TARGET}-shared PROPERTIES
-+        VERSION ${CMAKE_PROJECT_VERSION}
-+        SOVERSION ${CMAKE_PROJECT_VERSION_MAJOR})
++        OUTPUT_NAME astc${ASTCENC_CODEC}
++        LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${ASTCENC_ISA_SIMD}
++        VERSION ${ASTCENC_SOVERSION}
++        SOVERSION ${ASTCENC_SOVERSION})
 +
      if(NOT ${ASTCENC_UNIVERSAL_BUILD})
-         install(TARGETS ${ASTCENC_TARGET}-shared)
+-        install(TARGETS ${ASTCENC_TARGET}-shared)
++        install(TARGETS ${ASTCENC_TARGET}-shared
++            LIBRARY DESTINATION ${ASTCENC_LIBDIR} ${ASTCENC_NAMELINK})
      endif()
+ endif()
+ 
