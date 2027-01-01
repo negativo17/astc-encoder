@@ -1,4 +1,5 @@
 # Upstream does not version the library, bump on ABI changes:
+# https://github.com/ARM-software/astc-encoder/issues/887
 %global sover 0.1
 
 # One binary and one library are built per SIMD variant; pick the ones that make
@@ -26,7 +27,7 @@
 
 Name:           astc-encoder
 Version:        5.7.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Adaptive Scalable Texture Compression encoder
 # The library is Apache-2.0, the command line tools also contain:
 # Source/ThirdParty/wuffs-v0.3.c - Apache-2.0
@@ -116,7 +117,11 @@ ctest --test-dir %{_vpath_builddir}/Source --output-on-failure
 %license LICENSE.txt
 %{_libdir}/libastcenc.so.%{sover}
 %ifarch x86_64
-%{_libdir}/glibc-hwcaps/
+%dir %{_libdir}/glibc-hwcaps
+%dir %{_libdir}/glibc-hwcaps/x86-64-v2
+%{_libdir}/glibc-hwcaps/x86-64-v2/libastcenc.so.%{sover}
+%dir %{_libdir}/glibc-hwcaps/x86-64-v3
+%{_libdir}/glibc-hwcaps/x86-64-v3/libastcenc.so.%{sover}
 %endif
 
 %files devel
@@ -124,6 +129,10 @@ ctest --test-dir %{_vpath_builddir}/Source --output-on-failure
 %{_libdir}/libastcenc.so
 
 %changelog
+* Fri Jan 01 2027 Simone Caronni <negativo17@gmail.com> - 5.7.1-3
+- List shared libraries explicitly.
+- Reference upstream issue for the missing library version.
+
 * Tue Dec 29 2026 Simone Caronni <negativo17@gmail.com> - 5.7.1-2
 - Install all SIMD variants as libastcenc and select them through glibc-hwcaps.
 - Move header to the astcenc folder, as expected by FFmpeg.
